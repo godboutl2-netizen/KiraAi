@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KiraAI — Generate Viral Thumbnails</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0A0A0F;
+      --panel:#0F1720;
+      --accent:#5AF3FF; /* cyan neon */
+      --violet:#7C3AED;
+      --muted:#8A9BA8;
+      --white:#ffffff;
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg) 0%, #06060a 100%);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    a{color:var(--accent);text-decoration:none}
+    .container{max-width:1100px;margin:36px auto;padding:28px}
+
+    /* HERO */
+    .hero{display:flex;gap:28px;align-items:center;padding:42px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);box-shadow:0 6px 30px rgba(0,0,0,0.7)}
+    .logo{display:flex;align-items:center;gap:16px}
+    .logo-mark{width:72px;height:72px;border-radius:10px;background:linear-gradient(135deg,var(--violet),var(--accent));display:flex;align-items:center;justify-content:center;color:#05050a;font-family:Orbitron;font-weight:700;font-size:30px}
+    .brand{color:var(--white)}
+    .brand h1{margin:0;font-family:Orbitron;font-weight:700;font-size:32px;letter-spacing:0.5px}
+    .brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+
+    .hero-content{flex:1}
+    .hero-title{font-size:44px;line-height:1.02;margin:0 0 12px;color:var(--white);font-family:Orbitron}
+    .hero-sub{margin:0 0 18px;color:var(--muted);font-size:16px}
+    .cta-row{display:flex;gap:12px}
+    .btn{background:var(--accent);color:#00111a;padding:14px 18px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--white)}
+
+    /* split panels */
+    .split{display:grid;grid-template-columns:1fr 420px;gap:20px;margin-top:28px}
+    .panel{background:var(--panel);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+
+    /* features */
+    .features{display:flex;gap:14px}
+    .feature{flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+    .feature h4{margin:0 0 8px;color:var(--white);font-size:16px}
+    .feature p{margin:0;color:var(--muted);font-size:13px}
+
+    /* gallery */
+    .gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .thumb{height:110px;border-radius:8px;background:linear-gradient(90deg, rgba(0,0,0,0.35), rgba(255,255,255,0.02));display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+
+    /* pricing */
+    .pricing{display:flex;gap:12px;margin-top:18px}
+    .plan{flex:1;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.03)}
+    .plan h3{margin:0 0 6px;color:var(--white)}
+    .plan .price{color:var(--accent);font-weight:700;font-size:20px;margin:8px 0}
+
+    /* footer */
+    footer{margin-top:36px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+
+    /* responsive */
+    @media (max-width:920px){
+      .split{grid-template-columns:1fr}
+      .hero{flex-direction:column;align-items:flex-start}
+      .hero-title{font-size:32px}
+    }
+
+    /* subtle neon accents */
+    .neon{color:var(--accent);text-shadow:0 4px 22px rgba(90,243,255,0.12)}
+    .ghost-panel{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(90,243,255,0.06)}
+
+    /* small modal */
+    .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border-radius:12px;padding:18px;display:none;min-width:320px;z-index:60;border:1px solid rgba(90,243,255,0.06)}
+    .modal.show{display:block}
+    .modal h4{margin:0 0 8px;color:var(--white)}
+    .field{margin-bottom:10px}
+    input[type=text],select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:var(--white)}
+    .small{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="hero">
+      <div class="logo">
+        <div class="logo-mark">K</div>
+        <div class="brand">
+          <h1>KiraAI</h1>
+          <p>Anime • Gaming • Clickbait thumbnails — instant</p>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <h2 class="hero-title">Create Viral Thumbnails With AI</h2>
+        <p class="hero-sub">KiraAI génère des miniatures YouTube ultra-clickables, en quelques secondes. Zéro designer. Zéro stress. Maximum vues.</p>
+        <div class="cta-row">
+          <button class="btn" id="openModal">Generate My Thumbnail</button>
+          <a href="#examples" class="btn ghost">See Examples</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="split">
+      <div class="panel">
+        <h3 style="color:var(--white);margin:0 0 8px;font-family:Orbitron">Smarter. Faster. Viral.</h3>
+        <p style="color:var(--muted);margin:0 0 12px">KiraAI est une intelligence artificielle spécialisée uniquement dans les thumbnails YouTube. Elle analyse les tendances et génère des visuels optimisés pour le CTR.</p>
+
+        <div class="features" style="margin-top:12px">
+          <div class="feature">
+            <h4>Optimisé pour le click</h4>
+            <p>Designs testés sur taux de clic, couleurs & composition pensées pour attirer l'œil.</p>
+          </div>
+          <div class="feature">
+            <h4>Styles uniques</h4>
+            <p>Anime, Gaming, Dark Cyber — personnalisable selon ta chaîne.</p>
+          </div>
+          <div class="feature">
+            <h4>Livré en HD</h4>
+            <p>Fichiers prêts à uploader, 4K export, marges sûres pour mobile et desktop.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <h4 style="color:var(--white);margin:0 0 6px">Comment ça marche</h4>
+          <ol style="color:var(--muted);padding-left:18px;margin:6px 0 0">
+            <li>Envoie ton titre et ton image</li>
+            <li>Choisis le style (Anime / Gaming / Mix)</li>
+            <li>Génération instantanée — Télécharge</li>
+          </ol>
+        </div>
+
+      </div>
+
+      <aside class="panel ghost-panel">
+        <h4 style="margin:0 0 10px;color:var(--white)">Exemple rapide</h4>
+        <div style="background:linear-gradient(180deg,#071226 0%, #041018 100%);padding:12px;border-radius:10px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="width:96px;height:54px;background:linear-gradient(90deg,#022 0%, #003a 100%);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700">Preview</div>
+            <div style="flex:1">
+              <div style="color:var(--white);font-weight:700">EPIC THUMBNAIL</div>
+              <div style="color:var(--muted);font-size:13px;margin-top:6px">Anime • Dark • Gaming</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <button class="btn" id="demoGen">Generate demo</button>
+        </div>
+
+        <div style="margin-top:14px;color:var(--muted);font-size:13px">Plans: Starter • Creator • Unlimited</div>
+      </aside>
+    </div>
+
+    <section id="examples" style="margin-top:20px">
+      <div class="panel">
+        <h3 style="margin:0 0 10px;color:var(--white);font-family:Orbitron">Miniatures créées par KiraAI</h3>
+        <p style="color:var(--muted);margin:0 0 12px">Exemples stylés anime + gaming — optimisés pour le click.</p>
+
+        <div class="gallery-grid">
+          <div class="thumb">Thumbnail 1</div>
+          <div class="thumb">Thumbnail 2</div>
+          <div class="thumb">Thumbnail 3</div>
+          <div class="thumb">Thumbnail 4</div>
+        </div>
+
+        <div style="margin-top:12px;color:var(--muted);font-size:13px">(On ajoutera les 10 miniatures finales après que tu valides le style)</div>
+      </div>
+
+      <div class="pricing" style="margin-top:12px">
+        <div class="plan">
+          <h3>Starter</h3>
+          <div class="price">5$ / mois</div>
+          <div class="small">5 miniatures / mois • Support email</div>
+        </div>
+        <div class="plan">
+          <h3>Creator</h3>
+          <div class="price">15$ / mois</div>
+          <div class="small">20 miniatures / mois • Mise à jour styles</div>
+        </div>
+        <div class="plan">
+          <h3>Unlimited</h3>
+          <div class="price">29$ / mois</div>
+          <div class="small">Miniatures illimitées • Priorité</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>KiraAI © 2025 — AI Thumbnail Generator</div>
+      <div style="color:var(--muted)">Built with care • Dark cyber design</div>
+    </footer>
+
+  </div>
+
+  <!-- Modal form (MVP) -->
+  <div class="modal" id="modal">
+    <h4>Generate your thumbnail</h4>
+    <div class="field"><label class="small">Video title</label><input id="title" type="text" placeholder="Enter video title"></div>
+    <div class="field"><label class="small">Style</label>
+      <select id="style"><option>Anime</option><option>Gaming</option><option>Mix</option></select>
+    </div>
+    <div class="field"><label class="small">Image (optional)</label><input id="imgurl" type="text" placeholder="Image URL or leave blank"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+      <button class="btn ghost" id="closeModal">Cancel</button>
+      <button class="btn" id="submitBtn">Generate (demo)</button>
+    </div>
+    <div style="margin-top:10px;color:var(--muted);font-size:12px">Demo: this will simulate generation. Realtime integration available after launch.</div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('modal');
+    document.getElementById('openModal').addEventListener('click',()=>modal.classList.add('show'));
+    document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('show'));
+    document.getElementById('demoGen').addEventListener('click',()=>alert('Demo generated — use the modal for inputs.'));
+    document.getElementById('submitBtn').addEventListener('click',()=>{
+      const title = document.getElementById('title').value || 'My Video';
+      const style = document.getElementById('style').value;
+      modal.classList.remove('show');
+      alert('Demo: KiraAI generated a '+style+' thumbnail for "'+title+'". (MVP)');
+    });
+  </script>
+</body>
+</html>
